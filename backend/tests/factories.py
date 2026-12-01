@@ -99,6 +99,10 @@ def create_offer(product=None, **fields):
 
 
 def create_reservation(offer=None, consumer=None, **fields):
+    from uuid import uuid4
+
+    from app.utils.reservation_reference import build_reservation_reference
+
     offer = offer or create_offer()
     consumer = consumer or create_consumer()
     values = dict(
@@ -106,13 +110,12 @@ def create_reservation(offer=None, consumer=None, **fields):
         consumer_id=consumer.id,
         quantity=2,
         unit_price=offer.discounted_price,
+        reference=f"TMP-{uuid4().hex}"[:32],
     )
     values.update(fields)
     reservation = Reservation(**values)
     db.session.add(reservation)
     db.session.flush()
-    if not reservation.reference:
-        from app.utils.reservation_reference import build_reservation_reference
-
+    if reservation.reference.startswith("TMP-"):
         reservation.reference = build_reservation_reference(reservation.id, reservation.created_at)
     return reservation

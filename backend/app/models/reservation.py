@@ -28,7 +28,7 @@ class Reservation(db.Model):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    reference: Mapped[str | None] = mapped_column("reference", String(32), unique=True, index=True)
+    reference: Mapped[str] = mapped_column("reference", String(32), unique=True, index=True, nullable=False)
     offer_id: Mapped[int] = mapped_column("offre_id", BigInteger, ForeignKey("offre.id"))
     consumer_id: Mapped[int] = mapped_column("consommateur_id", BigInteger, ForeignKey("utilisateur.id"))
     quantity: Mapped[int] = mapped_column("quantite", Integer)

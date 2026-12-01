@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
+from uuid import uuid4
 
 from flask import current_app
 
@@ -112,15 +113,19 @@ class ReservationService:
                 "Quantité demandée supérieure au stock disponible (RG10).",
                 status=422,
             )
+        # Référence provisoire pour satisfaire NOT NULL + UNIQUE au flush,
+        # puis format final GBJ-… une fois l'id connu.
+        created_at = utcnow()
         reservation = Reservation(
             offer_id=offer.id,
             consumer_id=consumer.id,
             quantity=quantity,
             unit_price=offer.discounted_price,
             status=ReservationStatus.EN_ATTENTE,
+            created_at=created_at,
+            reference=f"TMP-{uuid4().hex}"[:32],
         )
         self._reservations.add(reservation)
-        db.session.flush()
         reservation.reference = build_reservation_reference(reservation.id, reservation.created_at)
         owner_id = offer.product.store.owner_id
         self._notify.notify_reservation(
